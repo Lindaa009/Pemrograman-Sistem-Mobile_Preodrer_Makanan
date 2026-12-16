@@ -1,0 +1,14 @@
+import 'package:get/get.dart';
+
+import '../controllers/home_controller.dart';
+import '../controllers/menu_manage_controller.dart';
+import '../controllers/order_controller.dart';
+
+class HomeBinding extends Bindings {
+  @override
+  void dependencies() {
+    Get.put(HomeController());
+    Get.put(MenuManageController(Get.find(), Get.find(), Get.find()), permanent: true);
+    Get.put(OrderController(Get.find(), Get.find()), permanent: true);
+  }
+}

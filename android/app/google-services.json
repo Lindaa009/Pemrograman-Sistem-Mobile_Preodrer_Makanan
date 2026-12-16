@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "67516980398",
+    "project_id": "preorder-makanan",
+    "storage_bucket": "preorder-makanan.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:67516980398:android:8dab97f0f4a8991e6ba13f",
+        "android_client_info": {
+          "package_name": "com.example.preorder_ma"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyARVrimJ0a2Bzh2m299SreWtKYUtFPvC8g"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
