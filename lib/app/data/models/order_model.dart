@@ -7,7 +7,7 @@ class OrderStatus {
   static const selesai = 'selesai';
   static const ditolak = 'ditolak';
 
-  static const all = [menunggu, diproses, siap, selesai];
+  static const all = [menunggu, diproses, siap, selesai, ditolak];
 
   /// Status berikutnya dan label tombolnya (null = sudah akhir).
   static String? next(String s) => const {

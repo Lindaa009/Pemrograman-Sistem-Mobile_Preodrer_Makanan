@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 
 import '../controllers/order_controller.dart';
 import '../data/models/order_model.dart';
+import 'widgets/food_photo.dart';
 
 class OrderDetailView extends GetView<OrderController> {
   const OrderDetailView({super.key});
@@ -14,7 +15,9 @@ class OrderDetailView extends GetView<OrderController> {
       appBar: AppBar(title: const Text('Detail pesanan')),
       body: Obx(() {
         final o = controller.byId(id);
-        if (o == null) return const Center(child: Text('Pesanan tidak ditemukan'));
+        if (o == null) {
+          return const Center(child: Text('Pesanan tidak ditemukan'));
+        }
         final next = OrderStatus.next(o.status);
         return ListView(padding: const EdgeInsets.all(16), children: [
           Text(o.buyerName, style: Theme.of(context).textTheme.titleLarge),
@@ -25,21 +28,43 @@ class OrderDetailView extends GetView<OrderController> {
               padding: const EdgeInsets.all(12),
               child: Column(children: [
                 for (final i in o.items)
-                  Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                    Text('${i['qty']}x ${i['name']}'),
-                    Text('Rp${(i['qty'] as num) * (i['price'] as num)}'),
-                  ]),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Row(
+                      children: [
+                        FoodPhoto(
+                          photoBase64: i['photoBase64'] is String
+                              ? i['photoBase64'] as String
+                              : null,
+                          imageUrl: i['imageUrl'] is String
+                              ? i['imageUrl'] as String
+                              : null,
+                          size: 44,
+                          borderRadius: 8,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(child: Text('${i['qty']}x ${i['name']}')),
+                        Text('Rp${(i['qty'] as num) * (i['price'] as num)}'),
+                      ],
+                    ),
+                  ),
                 const Divider(),
-                Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                  const Text('Total', style: TextStyle(fontWeight: FontWeight.w700)),
-                  Text('Rp${o.total}',
-                      style: const TextStyle(fontWeight: FontWeight.w700)),
-                ]),
+                Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text('Total',
+                          style: TextStyle(fontWeight: FontWeight.w700)),
+                      Text('Rp${o.total}',
+                          style: const TextStyle(fontWeight: FontWeight.w700)),
+                    ]),
               ]),
             ),
           ),
           if (o.note.isNotEmpty)
-            Card(child: ListTile(title: const Text('Catatan pembeli'), subtitle: Text(o.note))),
+            Card(
+                child: ListTile(
+                    title: const Text('Catatan pembeli'),
+                    subtitle: Text(o.note))),
           const SizedBox(height: 8),
           Text('Status: ${o.status}'),
           const SizedBox(height: 16),
@@ -50,10 +75,11 @@ class OrderDetailView extends GetView<OrderController> {
             if (o.status == OrderStatus.menunggu) ...[
               const SizedBox(height: 8),
               OutlinedButton(
-                  onPressed: () => controller.reject(o), child: const Text('Tolak')),
+                  onPressed: () => controller.reject(o),
+                  child: const Text('Tolak')),
             ],
             const SizedBox(height: 8),
-            const Text('Pembeli menerima notifikasi saat status berubah.',
+            const Text('Status pesanan akan diperbarui setelah disimpan.',
                 textAlign: TextAlign.center, style: TextStyle(fontSize: 12)),
           ],
         ]);

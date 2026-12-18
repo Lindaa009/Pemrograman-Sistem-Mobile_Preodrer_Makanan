@@ -4,12 +4,14 @@ import 'package:get/get.dart';
 
 import '../data/models/order_model.dart';
 import '../data/services/auth_service.dart';
+import '../data/services/notification_service.dart';
 import '../data/services/order_service.dart';
 
 class OrderController extends GetxController {
   final OrderService _service;
   final AuthService _auth;
-  OrderController(this._service, this._auth);
+  final NotificationService _notifications;
+  OrderController(this._service, this._auth, this._notifications);
 
   final orders = <OrderModel>[].obs;
   final isLoading = true.obs;
@@ -17,6 +19,8 @@ class OrderController extends GetxController {
   final filter = OrderStatus.menunggu.obs;
 
   StreamSubscription<List<OrderModel>>? _sub;
+  final _notifiedOrderIds = <String>{};
+  bool _receivedInitialSnapshot = false;
 
   List<OrderModel> get filtered =>
       orders.where((o) => o.status == filter.value).toList();
@@ -46,6 +50,17 @@ class OrderController extends GetxController {
     errorMessage.value = null;
     _sub?.cancel();
     _sub = _service.watch(_auth.uid).listen((list) {
+      if (_receivedInitialSnapshot) {
+        for (final order in list) {
+          if (order.status == OrderStatus.menunggu &&
+              _notifiedOrderIds.add(order.id)) {
+            unawaited(_notifications.showNewOrder(order));
+          }
+        }
+      } else {
+        _notifiedOrderIds.addAll(list.map((order) => order.id));
+        _receivedInitialSnapshot = true;
+      }
       orders.assignAll(list);
       isLoading.value = false;
     }, onError: (_) {
@@ -65,12 +80,25 @@ class OrderController extends GetxController {
   Future<void> _change(OrderModel o, String status) async {
     try {
       await _service.updateStatus(o.id, status);
+      unawaited(_notifications.showStatusChanged(_withStatus(o, status)));
       Get.back();
       Get.snackbar('Berhasil', 'Status pesanan diperbarui');
     } catch (_) {
       Get.snackbar('Gagal', 'Status tidak berubah. Periksa koneksi.');
     }
   }
+
+  OrderModel _withStatus(OrderModel order, String status) => OrderModel(
+        id: order.id,
+        buyerName: order.buyerName,
+        items: order.items,
+        total: order.total,
+        pickupType: order.pickupType,
+        pickupTime: order.pickupTime,
+        note: order.note,
+        status: status,
+        createdAt: order.createdAt,
+      );
 
   @override
   void onClose() {

@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:get/get.dart';
 
 import '../controllers/auth_controller.dart';
 import '../data/services/auth_service.dart';
+import '../data/services/image_picker_service.dart';
 import '../data/services/local_db_service.dart';
 import '../data/services/menu_service.dart';
 import '../data/services/notification_service.dart';
@@ -14,7 +17,10 @@ class InitialBinding extends Bindings {
     Get.put(MenuService(), permanent: true);
     Get.put(OrderService(), permanent: true);
     Get.put(LocalDbService(), permanent: true);
-    Get.put(NotificationService()..init(), permanent: true);
+    Get.put(ImagePickerService(), permanent: true);
+    final notifications = NotificationService();
+    Get.put(notifications, permanent: true);
+    unawaited(notifications.init());
     Get.put(AuthController(Get.find()), permanent: true);
   }
 }

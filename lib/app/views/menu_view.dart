@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 
 import '../controllers/menu_manage_controller.dart';
 import '../routes/app_routes.dart';
+import 'widgets/food_photo.dart';
 import 'widgets/state_widgets.dart';
 
 class MenuView extends GetView<MenuManageController> {
@@ -20,9 +21,11 @@ class MenuView extends GetView<MenuManageController> {
           if (controller.isLoading.value && controller.menus.isEmpty) {
             return const LoadingBox();
           }
-          if (controller.errorMessage.value != null && controller.menus.isEmpty) {
+          if (controller.errorMessage.value != null &&
+              controller.menus.isEmpty) {
             return ErrorBox(
-                message: controller.errorMessage.value!, onRetry: controller.retry);
+                message: controller.errorMessage.value!,
+                onRetry: controller.retry);
           }
           return Column(children: [
             SwitchListTile(
@@ -41,10 +44,15 @@ class MenuView extends GetView<MenuManageController> {
                         final m = controller.menus[i];
                         return Card(
                           child: ListTile(
+                            leading: FoodPhoto(
+                              photoBase64: m.photoBase64,
+                              imageUrl: m.imageUrl,
+                            ),
                             title: Text(m.name),
                             subtitle: Text(
                                 'Rp${m.price} · sisa ${m.remaining} dari ${m.quota}'),
-                            onTap: () => Get.toNamed(Routes.menuForm, arguments: m),
+                            onTap: () =>
+                                Get.toNamed(Routes.menuForm, arguments: m),
                             trailing: IconButton(
                               tooltip: 'Hapus',
                               icon: const Icon(Icons.delete_outline),

@@ -9,11 +9,20 @@ class LocalDbService {
 
   Future<Database> get _database async => _db ??= await openDatabase(
         join(await getDatabasesPath(), 'preorder.db'),
-        version: 1,
+        version: 3,
         onCreate: (db, v) => db.execute('''
           CREATE TABLE menus(
             id TEXT PRIMARY KEY, name TEXT, price INTEGER,
-            quota INTEGER, sold INTEGER, active INTEGER)'''),
+            quota INTEGER, sold INTEGER, active INTEGER, imageUrl TEXT,
+            photoBase64 TEXT)'''),
+        onUpgrade: (db, oldVersion, newVersion) async {
+          if (oldVersion < 2) {
+            await db.execute('ALTER TABLE menus ADD COLUMN imageUrl TEXT');
+          }
+          if (oldVersion < 3) {
+            await db.execute('ALTER TABLE menus ADD COLUMN photoBase64 TEXT');
+          }
+        },
       );
 
   Future<void> replaceMenus(List<MenuItem> items) async {
@@ -28,6 +37,8 @@ class LocalDbService {
           'quota': i.quota,
           'sold': i.sold,
           'active': i.active ? 1 : 0,
+          'imageUrl': i.imageUrl,
+          'photoBase64': i.photoBase64,
         });
       }
     });
@@ -43,6 +54,8 @@ class LocalDbService {
               quota: r['quota'] as int,
               sold: r['sold'] as int,
               active: (r['active'] as int) == 1,
+              imageUrl: r['imageUrl'] as String?,
+              photoBase64: r['photoBase64'] as String?,
             ))
         .toList();
   }

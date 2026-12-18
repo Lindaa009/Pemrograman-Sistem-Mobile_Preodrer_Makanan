@@ -14,6 +14,7 @@ class OrdersView extends GetView<OrderController> {
     OrderStatus.diproses: 'Diproses',
     OrderStatus.siap: 'Siap',
     OrderStatus.selesai: 'Selesai',
+    OrderStatus.ditolak: 'Ditolak',
   };
 
   @override

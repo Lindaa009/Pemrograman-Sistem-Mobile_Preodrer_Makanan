@@ -5,6 +5,8 @@ class MenuItem {
   final int quota; // kuota harian
   final int sold; // sudah terpesan
   final bool active;
+  final String? imageUrl;
+  final String? photoBase64;
 
   const MenuItem({
     required this.id,
@@ -13,6 +15,8 @@ class MenuItem {
     required this.quota,
     this.sold = 0,
     this.active = true,
+    this.imageUrl,
+    this.photoBase64,
   });
 
   int get remaining => quota - sold;
@@ -23,6 +27,8 @@ class MenuItem {
         'quota': quota,
         'sold': sold,
         'active': active,
+        'imageUrl': imageUrl,
+        'photoBase64': photoBase64,
       };
 
   factory MenuItem.fromMap(String id, Map<String, dynamic> m) => MenuItem(
@@ -32,5 +38,7 @@ class MenuItem {
         quota: (m['quota'] as num?)?.toInt() ?? 0,
         sold: (m['sold'] as num?)?.toInt() ?? 0,
         active: (m['active'] ?? true) as bool,
+        imageUrl: m['imageUrl'] as String?,
+        photoBase64: m['photoBase64'] as String?,
       );
 }
