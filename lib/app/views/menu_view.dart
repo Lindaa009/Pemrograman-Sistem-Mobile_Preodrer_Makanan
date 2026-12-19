@@ -11,7 +11,16 @@ class MenuView extends GetView<MenuManageController> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Menu & kuota')),
+        appBar: AppBar(
+          title: const Text('Menu & kuota'),
+          actions: [
+            IconButton(
+              tooltip: 'Bagikan menu hari ini',
+              onPressed: controller.shareTodaysMenu,
+              icon: const Icon(Icons.share_outlined),
+            ),
+          ],
+        ),
         floatingActionButton: FloatingActionButton.extended(
           onPressed: () => Get.toNamed(Routes.menuForm),
           icon: const Icon(Icons.add),

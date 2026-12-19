@@ -51,15 +51,22 @@ class OrdersView extends GetView<OrderController> {
                 return Card(
                   child: ListTile(
                     title: Text(o.buyerName),
-                    subtitle: Text('${o.summary}\n${o.pickupType} · ${o.pickupTime}'),
+                    subtitle:
+                        Text('${o.summary}\n${o.pickupType} · ${o.pickupTime}'),
                     isThreeLine: true,
                     trailing: Text('Rp${o.total}'),
-                    onTap: () => Get.toNamed(Routes.orderDetail, arguments: o.id),
+                    onTap: () =>
+                        Get.toNamed(Routes.orderDetail, arguments: o.id),
                   ),
                 );
               },
             );
           })),
         ]),
+        floatingActionButton: FloatingActionButton.extended(
+          onPressed: () => Get.toNamed(Routes.orderForm),
+          icon: const Icon(Icons.add),
+          label: const Text('Catat pesanan'),
+        ),
       );
 }

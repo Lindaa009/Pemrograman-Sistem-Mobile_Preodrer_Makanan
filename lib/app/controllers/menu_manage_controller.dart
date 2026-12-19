@@ -9,7 +9,9 @@ import '../data/services/auth_service.dart';
 import '../data/services/image_picker_service.dart';
 import '../data/services/local_db_service.dart';
 import '../data/services/menu_service.dart';
+import '../data/services/whatsapp_service.dart';
 import '../utils/firebase_error.dart';
+import '../utils/message_templates.dart';
 
 class MenuManageController extends GetxController {
   static const _maxPhotoBytes = 300 * 1024;
@@ -18,11 +20,13 @@ class MenuManageController extends GetxController {
   final LocalDbService _local;
   final AuthService _auth;
   final ImagePickerService _imagePicker;
+  final WhatsAppService _whatsApp;
   MenuManageController(
     this._service,
     this._local,
     this._auth,
     this._imagePicker,
+    this._whatsApp,
   );
 
   final menus = <MenuItem>[].obs;
@@ -85,6 +89,22 @@ class MenuManageController extends GetxController {
   }
 
   Future<void> retry() => _load();
+
+  Future<void> shareTodaysMenu() async {
+    final displayName = _auth.currentUser?.displayName?.trim();
+    final stallName = displayName == null || displayName.isEmpty
+        ? 'Dapur Rumahan'
+        : displayName;
+    final message = menuTodayMessage(stallName: stallName, menus: menus);
+    try {
+      await _whatsApp.shareText(message);
+    } catch (_) {
+      Get.snackbar(
+        'Gagal membagikan menu',
+        'Menu hari ini tidak dapat dibagikan. Coba lagi.',
+      );
+    }
+  }
 
   Future<bool> pickImage(ImageSource source) async {
     try {

@@ -22,6 +22,17 @@ class OrderDetailView extends GetView<OrderController> {
         return ListView(padding: const EdgeInsets.all(16), children: [
           Text(o.buyerName, style: Theme.of(context).textTheme.titleLarge),
           Text('${o.pickupType} · ${o.pickupTime}'),
+          if (o.source.isNotEmpty) Text('Sumber: ${o.source}'),
+          const SizedBox(height: 8),
+          FilledButton.icon(
+            onPressed: o.buyerPhone.trim().isEmpty
+                ? null
+                : () => controller.contactBuyer(o),
+            icon: const Icon(Icons.chat),
+            label: const Text('Hubungi via WhatsApp'),
+          ),
+          if (o.buyerPhone.trim().isEmpty)
+            const Text('Tambahkan nomor WhatsApp pada pesanan ini'),
           const SizedBox(height: 12),
           Card(
             child: Padding(

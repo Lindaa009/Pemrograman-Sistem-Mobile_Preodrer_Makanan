@@ -10,11 +10,22 @@ class HomeBinding extends Bindings {
   void dependencies() {
     Get.put(HomeController());
     Get.put(
-      MenuManageController(Get.find(), Get.find(), Get.find(), Get.find()),
+      MenuManageController(
+        Get.find(),
+        Get.find(),
+        Get.find(),
+        Get.find(),
+        Get.find(),
+      ),
       permanent: true,
     );
     Get.put(
-      OrderController(Get.find(), Get.find(), Get.find<NotificationService>()),
+      OrderController(
+        Get.find(),
+        Get.find(),
+        Get.find<NotificationService>(),
+        Get.find(),
+      ),
       permanent: true,
     );
   }

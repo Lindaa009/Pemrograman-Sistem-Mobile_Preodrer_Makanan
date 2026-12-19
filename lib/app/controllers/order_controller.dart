@@ -6,12 +6,17 @@ import '../data/models/order_model.dart';
 import '../data/services/auth_service.dart';
 import '../data/services/notification_service.dart';
 import '../data/services/order_service.dart';
+import '../data/services/whatsapp_service.dart';
+import '../utils/message_templates.dart';
+import '../utils/phone_utils.dart';
 
 class OrderController extends GetxController {
   final OrderService _service;
   final AuthService _auth;
   final NotificationService _notifications;
-  OrderController(this._service, this._auth, this._notifications);
+  final WhatsAppService _whatsApp;
+  OrderController(
+      this._service, this._auth, this._notifications, this._whatsApp);
 
   final orders = <OrderModel>[].obs;
   final isLoading = true.obs;
@@ -52,7 +57,8 @@ class OrderController extends GetxController {
     _sub = _service.watch(_auth.uid).listen((list) {
       if (_receivedInitialSnapshot) {
         for (final order in list) {
-          if (order.status == OrderStatus.menunggu &&
+          if (order.source.isEmpty &&
+              order.status == OrderStatus.menunggu &&
               _notifiedOrderIds.add(order.id)) {
             unawaited(_notifications.showNewOrder(order));
           }
@@ -77,6 +83,38 @@ class OrderController extends GetxController {
 
   Future<void> reject(OrderModel o) => _change(o, OrderStatus.ditolak);
 
+  Future<void> contactBuyer(OrderModel order) async {
+    if (!isValidPhoneNumber(order.buyerPhone)) {
+      Get.snackbar(
+        'Nomor WhatsApp tidak tersedia',
+        'Tambahkan nomor WhatsApp yang valid pada pesanan ini.',
+      );
+      return;
+    }
+
+    final displayName = _auth.currentUser?.displayName?.trim();
+    final stallName = displayName == null || displayName.isEmpty
+        ? 'Dapur Rumahan'
+        : displayName;
+    try {
+      final opened = await _whatsApp.openChat(
+        order.buyerPhone,
+        orderStatusMessage(order, stallName: stallName),
+      );
+      if (!opened) {
+        Get.snackbar(
+          'WhatsApp tidak dapat dibuka',
+          'Periksa nomor dan koneksi, lalu coba lagi.',
+        );
+      }
+    } catch (_) {
+      Get.snackbar(
+        'WhatsApp tidak dapat dibuka',
+        'Terjadi kendala saat membuka tautan WhatsApp.',
+      );
+    }
+  }
+
   Future<void> _change(OrderModel o, String status) async {
     try {
       await _service.updateStatus(o.id, status);
@@ -91,11 +129,13 @@ class OrderController extends GetxController {
   OrderModel _withStatus(OrderModel order, String status) => OrderModel(
         id: order.id,
         buyerName: order.buyerName,
+        buyerPhone: order.buyerPhone,
         items: order.items,
         total: order.total,
         pickupType: order.pickupType,
         pickupTime: order.pickupTime,
         note: order.note,
+        source: order.source,
         status: status,
         createdAt: order.createdAt,
       );

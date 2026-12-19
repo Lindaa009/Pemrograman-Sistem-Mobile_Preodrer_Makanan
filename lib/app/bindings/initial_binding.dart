@@ -9,6 +9,7 @@ import '../data/services/local_db_service.dart';
 import '../data/services/menu_service.dart';
 import '../data/services/notification_service.dart';
 import '../data/services/order_service.dart';
+import '../data/services/whatsapp_service.dart';
 
 class InitialBinding extends Bindings {
   @override
@@ -16,6 +17,7 @@ class InitialBinding extends Bindings {
     Get.put(AuthService(), permanent: true);
     Get.put(MenuService(), permanent: true);
     Get.put(OrderService(), permanent: true);
+    Get.put(WhatsAppService(), permanent: true);
     Get.put(LocalDbService(), permanent: true);
     Get.put(ImagePickerService(), permanent: true);
     final notifications = NotificationService();
