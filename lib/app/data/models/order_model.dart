@@ -38,6 +38,9 @@ class OrderModel {
   final String status;
   final DateTime createdAt;
 
+  /// Waktu status terakhir berubah. Untuk pesanan selesai = waktu selesai.
+  final DateTime? updatedAt;
+
   const OrderModel({
     required this.id,
     required this.buyerName,
@@ -50,6 +53,7 @@ class OrderModel {
     this.source = '',
     required this.status,
     required this.createdAt,
+    this.updatedAt,
   });
 
   String get summary =>
@@ -93,5 +97,8 @@ class OrderModel {
             : (m['createdAt'] is DateTime)
                 ? m['createdAt'] as DateTime
                 : DateTime.now(),
+        updatedAt: m['updatedAt'] is Timestamp
+            ? (m['updatedAt'] as Timestamp).toDate()
+            : null,
       );
 }

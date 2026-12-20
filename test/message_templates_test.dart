@@ -69,4 +69,70 @@ void main() {
     expect(message, contains('Teh: Rp3000 (sisa 0)'));
     expect(message, isNot(contains('Menu nonaktif')));
   });
+
+  group('orderWhatsAppMessage', () {
+    test('formatRupiah memakai pemisah ribuan', () {
+      expect(formatRupiah(0), 'Rp0');
+      expect(formatRupiah(900), 'Rp900');
+      expect(formatRupiah(30000), 'Rp30.000');
+      expect(formatRupiah(1250000), 'Rp1.250.000');
+    });
+
+    test('konfirmasi pesanan baru memuat item, total, dan jam', () {
+      final message = orderWhatsAppMessage(
+        orderWithStatus(OrderStatus.menunggu),
+        stallName: 'Warung Nusa',
+      );
+      expect(message, contains('Halo Ayu'));
+      expect(message, contains('*Warung Nusa*'));
+      expect(message, contains('2x Nasi Box (Rp30.000)'));
+      expect(message, contains('*Total: Rp30.000*'));
+      expect(message, contains('Jam pengambilan: 10:30'));
+    });
+
+    test('isi pesan berbeda untuk setiap status', () {
+      final messages = {
+        for (final status in OrderStatus.all)
+          status: orderWhatsAppMessage(
+            orderWithStatus(status),
+            stallName: 'Warung Nusa',
+          ),
+      };
+      expect(messages.values.toSet().length, OrderStatus.all.length);
+      expect(messages[OrderStatus.diproses], contains('sedang kami siapkan'));
+      expect(messages[OrderStatus.siap], contains('siap diambil'));
+      expect(messages[OrderStatus.selesai], contains('terima kasih'));
+      expect(messages[OrderStatus.ditolak], contains('mohon maaf'));
+    });
+
+    test('pesanan antar memakai kata pengantaran', () {
+      final order = OrderModel(
+        id: 'order-2',
+        buyerName: 'Budi',
+        items: const [
+          {'menuId': 'nasi', 'name': 'Nasi Box', 'qty': 1, 'price': 15000},
+        ],
+        total: 15000,
+        pickupType: 'antar',
+        pickupTime: '12:00',
+        note: 'Tanpa sambal',
+        status: OrderStatus.siap,
+        createdAt: DateTime(2026),
+      );
+      final message = orderWhatsAppMessage(order, stallName: 'Warung Nusa');
+      expect(message, contains('Jam pengantaran: 12:00'));
+      expect(message, contains('segera kami antar'));
+      expect(message, contains('Catatan: Tanpa sambal'));
+    });
+
+    test('status selesai dan ditolak tidak mengulang jam dan catatan', () {
+      for (final status in [OrderStatus.selesai, OrderStatus.ditolak]) {
+        final message = orderWhatsAppMessage(
+          orderWithStatus(status),
+          stallName: 'Warung Nusa',
+        );
+        expect(message, isNot(contains('Jam pengambilan')));
+      }
+    });
+  });
 }

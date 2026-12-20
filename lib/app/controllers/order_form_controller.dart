@@ -1,11 +1,13 @@
 import 'package:get/get.dart';
 
 import '../data/models/menu_item.dart';
+import '../data/models/order_model.dart';
 import '../data/services/auth_service.dart';
 import '../data/services/order_service.dart';
 import '../utils/firebase_error.dart';
 import '../utils/phone_utils.dart';
 import 'menu_manage_controller.dart';
+import 'order_controller.dart';
 
 class OrderFormRules {
   static int calculateTotal(
@@ -121,18 +123,36 @@ class OrderFormController extends GetxController {
           'price': menu.price,
         };
       }).toList();
-      await _service.createOrder(
+      final phone = normalizePhoneNumber(buyerPhone.value);
+      final orderId = await _service.createOrder(
         stallId: _auth.uid,
         buyerName: buyerName.value,
-        buyerPhone: normalizePhoneNumber(buyerPhone.value),
+        buyerPhone: phone,
         items: items,
         pickupType: pickupType.value,
         pickupTime: pickupTime.value.trim(),
         note: note.value,
         source: source.value,
       );
+      final created = OrderModel(
+        id: orderId,
+        buyerName: buyerName.value.trim(),
+        buyerPhone: phone,
+        items: items,
+        total: total,
+        pickupType: pickupType.value,
+        pickupTime: pickupTime.value.trim(),
+        note: note.value.trim(),
+        source: source.value,
+        status: OrderStatus.menunggu,
+        createdAt: DateTime.now(),
+      );
       Get.back<void>();
       Get.snackbar('Berhasil', 'Pesanan berhasil dicatat');
+      // Tawarkan konfirmasi WhatsApp siap kirim bila nomor pembeli diisi.
+      if (isValidPhoneNumber(phone) && Get.isRegistered<OrderController>()) {
+        Get.find<OrderController>().offerWhatsApp(created);
+      }
     } catch (error) {
       final message = error is StateError
           ? error.message.toString()

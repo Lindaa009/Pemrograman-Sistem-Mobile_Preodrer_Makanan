@@ -28,6 +28,7 @@ class OrderFormView extends GetView<OrderFormController> {
               TextField(
                 decoration: const InputDecoration(
                   labelText: 'Nomor WhatsApp pembeli (opsional)',
+                  helperText: 'Diisi agar konfirmasi bisa dikirim otomatis',
                   hintText: 'Contoh: 08123456789',
                   border: OutlineInputBorder(),
                 ),

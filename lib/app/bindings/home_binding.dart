@@ -1,6 +1,7 @@
 import 'package:get/get.dart';
 
 import '../controllers/home_controller.dart';
+import '../controllers/income_controller.dart';
 import '../controllers/menu_manage_controller.dart';
 import '../controllers/order_controller.dart';
 import '../data/services/notification_service.dart';
@@ -28,5 +29,6 @@ class HomeBinding extends Bindings {
       ),
       permanent: true,
     );
+    Get.put(IncomeController(Get.find<OrderController>()), permanent: true);
   }
 }

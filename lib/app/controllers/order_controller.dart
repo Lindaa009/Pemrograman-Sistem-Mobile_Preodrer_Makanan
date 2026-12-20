@@ -9,6 +9,7 @@ import '../data/services/order_service.dart';
 import '../data/services/whatsapp_service.dart';
 import '../utils/message_templates.dart';
 import '../utils/phone_utils.dart';
+import '../views/widgets/whatsapp_sheet.dart';
 
 class OrderController extends GetxController {
   final OrderService _service;
@@ -83,7 +84,19 @@ class OrderController extends GetxController {
 
   Future<void> reject(OrderModel o) => _change(o, OrderStatus.ditolak);
 
-  Future<void> contactBuyer(OrderModel order) async {
+  String get stallName {
+    final displayName = _auth.currentUser?.displayName?.trim();
+    return displayName == null || displayName.isEmpty
+        ? 'Dapur Rumahan'
+        : displayName;
+  }
+
+  /// Tombol "Hubungi via WhatsApp": buka pratinjau pesan siap kirim.
+  void contactBuyer(OrderModel order) => offerWhatsApp(order);
+
+  /// Tampilkan pesan WhatsApp yang sudah disiapkan sesuai status pesanan.
+  /// Penjual boleh mengedit, lalu cukup menekan kirim.
+  void offerWhatsApp(OrderModel order) {
     if (!isValidPhoneNumber(order.buyerPhone)) {
       Get.snackbar(
         'Nomor WhatsApp tidak tersedia',
@@ -91,27 +104,35 @@ class OrderController extends GetxController {
       );
       return;
     }
+    Get.bottomSheet<void>(
+      WhatsAppSheet(
+        recipientName: order.buyerName,
+        recipientPhone: order.buyerPhone,
+        initialMessage: orderWhatsAppMessage(order, stallName: stallName),
+        onSend: (message) => sendWhatsApp(order.buyerPhone, message),
+      ),
+      isScrollControlled: true,
+      backgroundColor: Get.theme.colorScheme.surface,
+    );
+  }
 
-    final displayName = _auth.currentUser?.displayName?.trim();
-    final stallName = displayName == null || displayName.isEmpty
-        ? 'Dapur Rumahan'
-        : displayName;
+  /// Membuka WhatsApp dengan pesan terisi. Mengembalikan true jika terbuka.
+  Future<bool> sendWhatsApp(String phone, String message) async {
     try {
-      final opened = await _whatsApp.openChat(
-        order.buyerPhone,
-        orderStatusMessage(order, stallName: stallName),
-      );
+      final opened = await _whatsApp.openChat(phone, message);
       if (!opened) {
         Get.snackbar(
           'WhatsApp tidak dapat dibuka',
-          'Periksa nomor dan koneksi, lalu coba lagi.',
+          'Periksa nomor dan pastikan WhatsApp terpasang, lalu coba lagi.',
         );
       }
+      return opened;
     } catch (_) {
       Get.snackbar(
         'WhatsApp tidak dapat dibuka',
         'Terjadi kendala saat membuka tautan WhatsApp.',
       );
+      return false;
     }
   }
 
@@ -121,6 +142,8 @@ class OrderController extends GetxController {
       unawaited(_notifications.showStatusChanged(_withStatus(o, status)));
       Get.back();
       Get.snackbar('Berhasil', 'Status pesanan diperbarui');
+      final updated = _withStatus(o, status);
+      if (isValidPhoneNumber(updated.buyerPhone)) offerWhatsApp(updated);
     } catch (_) {
       Get.snackbar('Gagal', 'Status tidak berubah. Periksa koneksi.');
     }

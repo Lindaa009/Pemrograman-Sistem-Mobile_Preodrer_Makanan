@@ -23,7 +23,11 @@ class _MenuFormViewState extends State<MenuFormView> {
   @override
   void initState() {
     super.initState();
-    c.clearSelectedImage();
+    // Jangan ubah state Rx saat build: ProfileView (Obx) ikut mengamati
+    // selectedImageBytes. Tunda sampai frame pertama selesai.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) c.clearSelectedImage();
+    });
   }
 
   void _showImageOptions() {

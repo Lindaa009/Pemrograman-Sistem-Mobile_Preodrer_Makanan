@@ -29,7 +29,7 @@ class OrderDetailView extends GetView<OrderController> {
                 ? null
                 : () => controller.contactBuyer(o),
             icon: const Icon(Icons.chat),
-            label: const Text('Hubungi via WhatsApp'),
+            label: const Text('Kirim kabar via WhatsApp'),
           ),
           if (o.buyerPhone.trim().isEmpty)
             const Text('Tambahkan nomor WhatsApp pada pesanan ini'),

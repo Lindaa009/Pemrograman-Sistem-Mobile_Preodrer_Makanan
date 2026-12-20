@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../controllers/auth_controller.dart';
+import '../controllers/income_controller.dart';
 import '../controllers/menu_manage_controller.dart';
 import '../controllers/order_controller.dart';
 import '../data/models/order_model.dart';
 import '../routes/app_routes.dart';
+import '../utils/rupiah.dart';
 
 class DashboardView extends StatelessWidget {
   const DashboardView({super.key});
@@ -15,6 +17,7 @@ class DashboardView extends StatelessWidget {
     final auth = Get.find<AuthController>();
     final orders = Get.find<OrderController>();
     final menus = Get.find<MenuManageController>();
+    final income = Get.find<IncomeController>();
     return Scaffold(
       appBar: AppBar(title: Text(auth.stallName)),
       body: Obx(() {
@@ -27,6 +30,10 @@ class DashboardView extends StatelessWidget {
             _Stat('Pesanan hari ini', '${orders.todayCount}'),
             _Stat('Menunggu', '${orders.countOf(OrderStatus.menunggu)}'),
             _Stat('Sisa kuota', '${menus.totalRemaining}'),
+          ]),
+          Row(children: [
+            _Stat('Penghasilan hari ini', formatRupiah(income.todayIncome)),
+            _Stat('Penghasilan bulan ini', formatRupiah(income.monthIncome)),
           ]),
           const SizedBox(height: 20),
           const Text('Segera diproses',
@@ -61,9 +68,14 @@ class _Stat extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 16),
             child: Column(children: [
-              Text(value,
-                  style: const TextStyle(
-                      fontSize: 24, fontWeight: FontWeight.w800, color: Color(0xFFC8361A))),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(value,
+                    style: const TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.w800,
+                        color: Color(0xFFC8361A))),
+              ),
               Text(label, style: const TextStyle(fontSize: 12)),
             ]),
           ),

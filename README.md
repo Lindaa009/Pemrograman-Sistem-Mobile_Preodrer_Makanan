@@ -12,6 +12,8 @@ Aplikasi Flutter untuk membantu UMKM kuliner mengelola pre-order dari sisi penju
 - Mengatur status pre-order toko.
 - Melihat pesanan dari Firestore, memfilter berdasarkan status, serta memperbarui atau menolak pesanan.
 - Menampilkan foto menu pada detail pesanan jika data item pesanan memiliki `imageUrl`; jika tidak, ditampilkan ikon makanan.
+- Rekap penghasilan otomatis dari pesanan berstatus selesai (per hari dan per bulan, dengan rincian per menu), juga ringkasan di beranda.
+- Pesan WhatsApp siap kirim untuk pembeli, menyesuaikan status pesanan.
 - Menyimpan cache menu di SQLite pada platform yang didukung.
 - Menampilkan notifikasi lokal untuk pesanan baru setelah data awal dimuat dan setelah status pesanan diperbarui. Notifikasi ini bukan push notification jarak jauh.
 
