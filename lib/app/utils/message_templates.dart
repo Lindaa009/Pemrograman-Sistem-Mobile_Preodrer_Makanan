@@ -16,12 +16,12 @@ String orderStatusMessage(
     OrderStatus.ditolak => 'Ditolak',
     _ => order.status,
   };
+
   final pickupLabel =
       order.pickupType == 'antar' ? 'Jam pengantaran' : 'Jam pengambilan';
 
   return 'Halo ${order.buyerName}, status pesanan Anda di $stallName: $status.\n'
-      'Pesanan: ${order.summary}\n'
-      'Total: Rp${order.total}\n'
+      'Total: ${formatRupiah(order.total)}\n'
       '$pickupLabel: ${order.pickupTime}';
 }
 
@@ -30,75 +30,104 @@ String menuTodayMessage({
   required Iterable<MenuItem> menus,
 }) {
   final activeMenus = menus.where((menu) => menu.active).toList();
+
   if (activeMenus.isEmpty) {
-    return 'Menu hari ini di $stallName:\nBelum ada menu aktif.';
+    return '🍽️ *Menu Hari Ini - $stallName*\n\n'
+        'Belum ada menu aktif hari ini.';
   }
 
   final menuLines = activeMenus.map((menu) {
     final remaining = menu.remaining < 0 ? 0 : menu.remaining;
-    return '- ${menu.name}: Rp${menu.price} (sisa $remaining)';
+    return '- ${menu.name}: ${formatRupiah(menu.price)} (sisa $remaining)';
   }).join('\n');
-  return 'Menu hari ini di $stallName:\n$menuLines';
+
+  return '🍽️ *MENU HARI INI - $stallName*\n\n'
+      '$menuLines\n\n'
+      'Silakan hubungi kami untuk melakukan pemesanan.';
 }
 
-/// Pesan WhatsApp siap kirim untuk pembeli. Isinya menyesuaikan status
-/// pesanan: konfirmasi (menunggu), sedang diproses, siap, selesai, ditolak.
-/// Penjual tinggal menekan kirim tanpa mengetik ulang.
+/// Pesan WhatsApp otomatis untuk pembeli.
+/// Status diproses tidak mengirim pesan.
+/// Daftar menu hanya ditampilkan saat konfirmasi pesanan.
 String orderWhatsAppMessage(
   OrderModel order, {
   required String stallName,
 }) {
+  if (order.status == OrderStatus.diproses) {
+    return '';
+  }
+
   final isDelivery = order.pickupType == 'antar';
   final timeLabel = isDelivery ? 'Jam pengantaran' : 'Jam pengambilan';
 
-  final intro = switch (order.status) {
-    OrderStatus.menunggu =>
-      'pesanan Anda di *$stallName* sudah kami catat. Terima kasih! 🙏',
-    OrderStatus.diproses =>
-      'pesanan Anda di *$stallName* sudah kami terima dan sedang kami siapkan.',
-    OrderStatus.siap => isDelivery
-        ? 'pesanan Anda di *$stallName* sudah *siap* dan segera kami antar. 🛵'
-        : 'pesanan Anda di *$stallName* sudah *siap diambil*. ✅',
-    OrderStatus.selesai =>
-      'terima kasih sudah memesan di *$stallName*. Semoga suka! 😊',
-    OrderStatus.ditolak =>
-      'mohon maaf, pesanan Anda di *$stallName* belum bisa kami layani.',
-    _ => 'berikut info pesanan Anda di *$stallName*.',
-  };
+  final buffer = StringBuffer();
 
-  final itemLines = order.items.map((item) {
-    final qty = (item['qty'] as num?)?.toInt() ?? 0;
-    final price = (item['price'] as num?)?.toInt() ?? 0;
-    return '• ${qty}x ${item['name']} (${formatRupiah(qty * price)})';
-  }).join('\n');
+  switch (order.status) {
+    case OrderStatus.menunggu:
+      buffer.write(
+        'Halo ${order.buyerName}! 👋\n\n'
+        'Pesanan Anda di *$stallName* sudah kami catat. '
+        'Terima kasih sudah memesan!\n\n'
+        '🧾 *Rincian Pesanan*\n'
+        '${order.summary}\n\n'
+        '💰 *Total: ${formatRupiah(order.total)}*\n',
+      );
 
-  final buffer = StringBuffer('Halo ${order.buyerName}, $intro\n');
-  if (itemLines.isNotEmpty) buffer.write('\n$itemLines\n');
-  buffer.write('*Total: ${formatRupiah(order.total)}*\n');
+      if (order.pickupTime.trim().isNotEmpty) {
+        buffer.write('$timeLabel: ${order.pickupTime}\n');
+      }
 
-  final showTime = order.status != OrderStatus.selesai &&
-      order.status != OrderStatus.ditolak &&
-      order.pickupTime.trim().isNotEmpty;
-  if (showTime) buffer.write('$timeLabel: ${order.pickupTime}\n');
-  if (order.note.trim().isNotEmpty &&
-      order.status != OrderStatus.selesai &&
-      order.status != OrderStatus.ditolak) {
-    buffer.write('Catatan: ${order.note.trim()}\n');
+      if (order.note.trim().isNotEmpty) {
+        buffer.write('Catatan: ${order.note.trim()}\n');
+      }
+
+      buffer.write(
+        '\nMohon tunggu informasi selanjutnya dari kami. 🙏',
+      );
+      break;
+
+    case OrderStatus.siap:
+      buffer.write(
+        'Halo ${order.buyerName}! 👋\n\n'
+        '📣 *Kabar Pesanan*\n'
+        'Pesanan Anda di *$stallName* sudah '
+        '${isDelivery ? '*siap* dan segera kami antar.' : '*siap diambil.*'}\n\n'
+        'Total: *${formatRupiah(order.total)}*\n',
+      );
+
+      if (order.pickupTime.trim().isNotEmpty) {
+        buffer.write('$timeLabel: ${order.pickupTime}\n');
+      }
+
+      buffer.write(
+        '\nMohon bersiap untuk menerima pesanan Anda ya! 😊',
+      );
+      break;
+
+    case OrderStatus.selesai:
+      buffer.write(
+        'Halo ${order.buyerName}! 👋\n\n'
+        '✅ *Pesanan Selesai*\n\n'
+        'Terima kasih sudah memesan di *$stallName*.\n'
+        'Semoga puas dengan pesanan Anda.\n\n'
+        'Sampai jumpa di pre-order berikutnya! 😊',
+      );
+      break;
+
+    case OrderStatus.ditolak:
+      buffer.write(
+        'Halo ${order.buyerName}.\n\n'
+        '❌ *Informasi Pesanan*\n\n'
+        'Mohon maaf, pesanan Anda di *$stallName* '
+        'belum dapat kami layani.\n\n'
+        'Silakan hubungi kami untuk informasi lebih lanjut.\n'
+        'Terima kasih atas pengertiannya. 🙏',
+      );
+      break;
+
+    default:
+      return '';
   }
 
-  final closing = switch (order.status) {
-    OrderStatus.menunggu =>
-      'Kabari kami jika ada yang ingin diubah ya.',
-    OrderStatus.diproses => 'Kami kabari lagi begitu pesanan siap.',
-    OrderStatus.siap => isDelivery
-        ? 'Mohon pastikan ada yang menerima ya.'
-        : 'Kami tunggu kedatangannya.',
-    OrderStatus.selesai => 'Sampai jumpa di pre-order berikutnya!',
-    OrderStatus.ditolak =>
-      'Kuota atau stok untuk pesanan ini tidak mencukupi. Silakan hubungi '
-          'kami untuk menyesuaikan pesanan atau ikut pre-order berikutnya.',
-    _ => '',
-  };
-  if (closing.isNotEmpty) buffer.write('\n$closing');
   return buffer.toString().trimRight();
 }

@@ -78,12 +78,12 @@ class _FoodPhotoState extends State<FoodPhoto> {
   }
 
   Widget _placeholder() => Container(
-        color: const Color(0xFFFFF0E8),
+        color: const Color(0xFFF1F5F9),
         alignment: Alignment.center,
         child: Icon(
           Icons.restaurant_menu,
           size: widget.size * 0.48,
-          color: const Color(0xFFC8361A),
+          color: const Color(0xFF0F766E),
         ),
       );
 }
